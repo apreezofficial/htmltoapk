@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "@html2apk/core";
-import { androidString, assertApk, buildEnv, manifest, Scanner } from "@html2apk/builder";
+import { androidString, assertApk, buildEnv, loadConfig, manifest, Scanner } from "@html2apk/builder";
 
 const make = (over: object = {}) => resolveConfig({ schemaVersion: 1, app: { name: "T", packageId: "com.example.t" }, ...over });
 
@@ -37,5 +37,13 @@ describe("programmatic API", () => {
     const dir = await mkdtemp(path.join(tmpdir(), "h2a-api-"));
     await writeFile(path.join(dir, "index.html"), "<h1>hi</h1>");
     expect((await new Scanner().scan(dir)).verdict).toBe("passed");
+  });
+});
+
+describe("output location", () => {
+  it("defaults to ./output where the command runs, never inside the source", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "h2a-out-"));
+    expect((await loadConfig({ input: dir })).outputDir).toBe(path.resolve("output"));
+    expect((await loadConfig({ input: dir, outDir: path.join(dir, "x") })).outputDir).toBe(path.join(dir, "x"));
   });
 });

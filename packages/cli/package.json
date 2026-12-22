@@ -1,0 +1,17 @@
+{
+  "name": "@html2apk/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "html2apk": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@html2apk/builder": "0.1.0",
+    "@html2apk/core": "0.1.0",
+    "@html2apk/scanner": "0.1.0",
+    "commander": "^15.1.0"
+  }
+}

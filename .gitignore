@@ -1,0 +1,17 @@
+node_modules/
+dist/
+output/
+reports/
+*.tsbuildinfo
+.gradle/
+build/
+!packages/builder/
+local.properties
+.DS_Store
+# never commit signing material
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*

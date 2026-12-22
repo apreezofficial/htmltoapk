@@ -1,0 +1,15 @@
+{
+  "name": "@html2apk/builder",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@html2apk/core": "0.1.0",
+    "@html2apk/scanner": "0.1.0",
+    "yauzl": "^3.4.0"
+  }
+}

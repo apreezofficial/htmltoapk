@@ -11,9 +11,10 @@ export interface ProjectOptions {
   packageId?: string;
   configFile?: string;
   online?: boolean;
+  outDir?: string;
 }
 
-export interface Prepared { config: AppConfig; configDir: string; staged: StagedProject; report: Report; slug: string; warnings: string[]; workDir: string }
+export interface Prepared { config: AppConfig; configDir: string; outputDir: string; staged: StagedProject; report: Report; slug: string; warnings: string[]; workDir: string }
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[-.]+|-+$/g, "") || "app";
 
@@ -37,7 +38,11 @@ export async function loadConfig(options: ProjectOptions) {
   const packageId: string = options.packageId ?? raw?.app?.packageId ?? defaultPackageId(name);
   if (packageId.startsWith("com.example.")) warnings.push(`Using placeholder package id ${packageId}. Set app.packageId before publishing.`);
   const config = await resolveConfig({ ...raw, schemaVersion: raw?.schemaVersion ?? 1, app: { ...raw?.app, name, packageId } });
-  return { config, configDir: raw && file ? path.dirname(file) : isDir ? input : path.dirname(input), slug, warnings };
+  const configDir = raw && file ? path.dirname(file) : isDir ? input : path.dirname(input);
+  // Without an explicit setting, artifacts go to ./output where the command runs, not into the source project.
+  const outputDir = options.outDir ? path.resolve(options.outDir)
+    : raw?.build?.output ? path.resolve(configDir, config.build.output) : path.resolve("output");
+  return { config, configDir, outputDir, slug, warnings };
 }
 
 /** Stages and scans a project, then removes the snapshot when `use` finishes. */
@@ -45,8 +50,7 @@ export async function withProject<T>(options: ProjectOptions, use: (p: Prepared)
   const loaded = await loadConfig(options);
   const workDir = await mkdtemp(path.join(tmpdir(), "html2apk-"));
   try {
-    const outputDir = path.resolve(loaded.configDir, loaded.config.build.output);
-    const staged = await stageProject(options.input, workDir, { entry: loaded.config.source.entry, outputDir });
+    const staged = await stageProject(options.input, workDir, { entry: loaded.config.source.entry, outputDir: loaded.outputDir });
     const report = await scan({
       webRoot: staged.webRoot, config: loaded.config, online: options.online ?? false,
       ...(staged.projectRoot ? { projectRoot: staged.projectRoot } : {}),

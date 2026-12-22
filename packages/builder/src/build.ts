@@ -79,9 +79,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
 
   try {
     progress("Copying and scanning project");
-    const result = await withProject(options, async ({ config, configDir, staged, report, slug, warnings, workDir }) => {
+    const result = await withProject(options, async ({ config, configDir, staged, report, slug, warnings, workDir, outputDir: outDir }) => {
       verdict = report.verdict;
-      const outDir = path.resolve(options.outDir ?? path.resolve(configDir, config.build.output));
       await mkdir(outDir, { recursive: true });
       const reportPath = path.join(outDir, `${slug}.security-report.json`);
       const decision = await authorizeBuild(report, { release, ...(options.exception ? { exception: options.exception } : {}) });

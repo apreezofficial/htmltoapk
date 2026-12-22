@@ -1,0 +1,16 @@
+{
+  "name": "@html2apk/scanner",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@html2apk/core": "0.1.0",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "parse5": "^8.1.1"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "html2apk configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "app"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "app": {
+      "type": "object", "additionalProperties": false, "required": ["name", "packageId"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[^\\u0000-\\u001f]+$" },
+        "packageId": { "type": "string", "maxLength": 150, "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+        "versionName": { "type": "string", "pattern": "^[0-9A-Za-z._+-]{1,40}$" },
+        "versionCode": { "type": "integer", "minimum": 1, "maximum": 2100000000 },
+        "icon": { "type": "string" }
+      }
+    },
+    "source": { "type": "object", "additionalProperties": false, "properties": { "entry": { "type": "string" } } },
+    "android": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "orientation": { "enum": ["portrait", "landscape", "auto"] },
+        "fullscreen": { "type": "boolean" },
+        "minSdk": { "type": "integer", "minimum": 24, "maximum": 36 }
+      }
+    },
+    "appearance": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "statusBarColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "navigationBarColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    },
+    "permissions": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "internet": { "type": "boolean" }, "camera": { "type": "boolean" },
+        "microphone": { "type": "boolean" }, "location": { "type": "boolean" },
+        "notifications": { "type": "boolean" }, "vibration": { "type": "boolean" }
+      }
+    },
+    "security": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "allowedOrigins": { "type": "array", "items": { "type": "string", "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]+)?$" } },
+        "externalNavigation": { "enum": ["browser", "block"] }
+      }
+    },
+    "build": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "output": { "type": "string" },
+        "signing": {
+          "type": "object", "additionalProperties": false, "required": ["keystore", "alias"],
+          "properties": { "keystore": { "type": "string" }, "alias": { "type": "string", "pattern": "^[^\\n\\r]+$" } }
+        }
+      }
+    }
+  }
+}

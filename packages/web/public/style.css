@@ -52,5 +52,35 @@ button:disabled { opacity:.45; cursor:default; }
 .steps li { background:#fff8ef; border:1px solid #301e2b1f; border-radius:16px; padding:22px; counter-increment:step; }
 .steps h3 { margin:0 0 6px; font-size:20px; }
 .steps h3::before { content:counter(step) ". "; color:#a3452f; }
+/* Hero motion. --px and --py (-1 to 1) follow the pointer; app.js sets them. */
+.par { transition:translate .5s ease-out; }
+.far { translate:calc(var(--px,0) * -8px) calc(var(--py,0) * -5px); }
+.mid { translate:calc(var(--px,0) * 16px) calc(var(--py,0) * 10px); }
+.near { translate:calc(var(--px,0) * 26px) calc(var(--py,0) * 16px); }
+.sun,.plane,.phone { transform-box:fill-box; transform-origin:center; }
+.sun,.plane,.phone,.phone .row,.ready { transition:scale .35s cubic-bezier(.3,1.6,.5,1),rotate .35s ease,opacity .25s,filter .35s; }
+.halo { animation:glow 5s ease-in-out infinite alternate; }
+.clouds { animation:drift 18s ease-in-out infinite alternate; }
+.trail { animation:trail 1.4s linear infinite; }
+.plane { animation:float 4s ease-in-out infinite alternate; }
+.phone { animation:float 3s ease-in-out infinite alternate; }
+.sun:hover { scale:1.12; }
+.plane:hover { scale:1.2; rotate:-12deg; }
+.phone { cursor:pointer; }
+.phone:hover { scale:1.14; rotate:-8deg; filter:drop-shadow(0 14px 12px #301e2b55); }
+.ready { opacity:0; scale:.4; transform-box:fill-box; transform-origin:center; }
+.phone:hover .ready { opacity:1; scale:1; }
+@keyframes float { from { translate:0 0; } to { translate:0 -14px; } }
+@keyframes drift { from { translate:-30px 0; } to { translate:30px 0; } }
+@keyframes trail { to { stroke-dashoffset:-28; } }
+@keyframes glow { from { opacity:.35; } to { opacity:.7; } }
+.pill,.button,button,.steps li { transition:translate .2s ease,box-shadow .2s ease; }
+.pill:hover,.button:hover,button:not(:disabled):hover { translate:0 -2px; box-shadow:0 8px 18px #301e2b38; }
+.steps li:hover { translate:0 -6px; box-shadow:0 14px 28px #301e2b1f; }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::after { animation:none !important; transition:none !important; }
+  .par { translate:none; }
+}
 footer { padding:28px; text-align:center; color:var(--soft); font-size:14px; }
 @media (max-width:640px) { nav { display:none; } .fields { grid-template-columns:1fr; } }

@@ -23,22 +23,33 @@
           </linearGradient>
         </defs>
         <rect width="1200" height="800" fill="url(#sky)"/>
-        <circle cx="905" cy="270" r="120" fill="#fff3cf" opacity=".55"/>
-        <circle cx="905" cy="270" r="62" fill="#f6ae3c"/>
-        <g fill="#fff6e8" opacity=".55">
-          <ellipse cx="230" cy="130" rx="170" ry="16"/><ellipse cx="330" cy="152" rx="110" ry="11"/>
-          <ellipse cx="760" cy="96" rx="140" ry="12"/><ellipse cx="1090" cy="180" rx="120" ry="14"/>
+        <g class="par far">
+          <g class="sun">
+            <circle class="halo" cx="905" cy="270" r="120" fill="#fff3cf" opacity=".55"/>
+            <circle cx="905" cy="270" r="62" fill="#f6ae3c"/>
+          </g>
+          <g class="clouds" fill="#fff6e8" opacity=".55">
+            <ellipse cx="230" cy="130" rx="170" ry="16"/><ellipse cx="330" cy="152" rx="110" ry="11"/>
+            <ellipse cx="760" cy="96" rx="140" ry="12"/><ellipse cx="1090" cy="180" rx="120" ry="14"/>
+          </g>
         </g>
         <path fill="#b99ab8" d="M0 450C130 390 250 350 390 420s230 40 340 10 190-130 300-120 120 50 170 40v450H0Z"/>
         <path fill="#94a68c" d="M0 540c160-70 300-60 450-10s300 30 430-30 230-30 320 10v290H0Z"/>
         <path fill="#5f8169" d="M0 640c200-60 360 0 540 10s330-90 660-30v180H0Z"/>
         <path fill="#46654f" d="M0 735c240-50 470 20 700 0s360-50 500-20v85H0Z"/>
-        <g fill="none" stroke="#fbefe3" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"><path d="M640 560C720 440 800 470 870 380"/></g>
-        <path fill="#fbefe3" d="m868 384 74-34-38 70-12-26Z"/>
-        <g transform="translate(985 560) rotate(8)">
-          <rect width="92" height="168" rx="18" fill="#301e2b"/><rect x="7" y="9" width="78" height="150" rx="11" fill="#fbefe3"/>
-          <rect x="18" y="28" width="56" height="12" rx="6" fill="#f6ae3c"/><rect x="18" y="52" width="40" height="8" rx="4" fill="#b99ab8"/>
-          <rect x="18" y="68" width="50" height="8" rx="4" fill="#b99ab8"/>
+        <g class="par mid">
+          <path class="trail" fill="none" stroke="#fbefe3" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" d="M640 560C720 440 800 470 870 380"/>
+          <g class="plane"><path fill="#fbefe3" d="m868 384 74-34-38 70-12-26Z"/></g>
+        </g>
+        <g class="par near">
+          <g transform="translate(985 560) rotate(8)">
+            <g class="phone">
+              <rect width="92" height="168" rx="18" fill="#301e2b"/><rect x="7" y="9" width="78" height="150" rx="11" fill="#fbefe3"/>
+              <rect class="row" x="18" y="28" width="56" height="12" rx="6" fill="#f6ae3c"/><rect class="row" x="18" y="52" width="40" height="8" rx="4" fill="#b99ab8"/>
+              <rect class="row" x="18" y="68" width="50" height="8" rx="4" fill="#b99ab8"/>
+              <g class="ready"><circle cx="46" cy="112" r="21" fill="#5f8169"/><path fill="none" stroke="#fbefe3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m36 112 7 7 14-15"/></g>
+            </g>
+          </g>
         </g>
       </svg>
 

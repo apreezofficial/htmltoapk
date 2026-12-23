@@ -79,3 +79,17 @@ form.addEventListener("submit", async (event) => {
     submit.textContent = "Build APK";
   }
 });
+
+// The hero scene leans toward the pointer, unless reduced motion is on.
+const hero = document.querySelector(".hero");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function lean(x, y) {
+  hero.style.setProperty("--px", x.toFixed(3));
+  hero.style.setProperty("--py", y.toFixed(3));
+}
+hero.addEventListener("pointermove", (event) => {
+  if (still.matches || event.pointerType === "touch") return;
+  const box = hero.getBoundingClientRect();
+  lean(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);
+});
+hero.addEventListener("pointerleave", () => lean(0, 0));

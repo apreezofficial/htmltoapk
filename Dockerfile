@@ -45,4 +45,4 @@ USER builder
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 HERMETIC=1
 EXPOSE 4173
 HEALTHCHECK --interval=30s --timeout=5s CMD curl -fs http://127.0.0.1:4173/ > /dev/null || exit 1
-CMD ["node", "packages/web/dist/main.js"]
+CMD ["sh", "deploy/start.sh"]

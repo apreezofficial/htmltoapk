@@ -18,6 +18,8 @@ export interface BuildOptions extends ProjectOptions {
   /** Maintainer-signed exception token for a blocked project. */
   exception?: string;
   signal?: AbortSignal;
+  /** For servers: no network, no daemon or build cache left behind between builds. */
+  hermetic?: boolean;
   onProgress?: (step: string) => void;
   onLog?: (chunk: string) => void;
 }
@@ -43,7 +45,8 @@ export function buildEnv(tools: Toolchain, release: boolean, source = process.en
 function runGradle(tools: Toolchain, dir: string, task: string, release: boolean, logFile: string, options: BuildOptions): Promise<void> {
   const log = createWriteStream(logFile);
   const win = process.platform === "win32";
-  const args = ["-p", win ? `"${dir}"` : dir, `:app:${task}`, "--console=plain", ...(release ? ["--no-daemon"] : [])];
+  const args = ["-p", win ? `"${dir}"` : dir, `:app:${task}`, "--console=plain", ...(release || options.hermetic ? ["--no-daemon"] : []),
+    ...(options.hermetic ? ["--offline", "--no-build-cache", "-Pkotlin.compiler.execution.strategy=in-process"] : [])];
   return new Promise((resolve, reject) => {
     const child = spawn(tools.gradle, args, { env: buildEnv(tools, release), shell: win, ...(options.signal ? { signal: options.signal } : {}) });
     let tail = "";

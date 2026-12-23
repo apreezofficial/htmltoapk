@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+output
+.gradle
+**/.env*
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pem
+**/*.key

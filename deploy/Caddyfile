@@ -1,0 +1,9 @@
+# Caddy gets the TLS certificate and replaces any X-Forwarded-For sent by the client.
+{$DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 21MB
+	}
+	reverse_proxy converter:4173
+}

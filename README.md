@@ -33,7 +33,7 @@ The first build downloads Android dependencies. The CLI is not published to npm;
 npm run web
 ```
 
-Open http://localhost:4173, drop in a `.zip` or `.html`, and download the APK. It runs the same scan and build as the CLI, produces debug APKs only, and listens on your own computer only. It has no accounts or rate limits, so do not expose it to the internet.
+Open http://localhost:4173, drop in a `.zip` or `.html`, and download the APK. It runs the same scan and build as the CLI, produces debug APKs only, and listens on your own computer only. To host it for other people, use the container setup in [docs/hosting.md](docs/hosting.md), and read its limits first.
 
 ## Inputs
 

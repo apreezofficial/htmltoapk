@@ -1,9 +1,9 @@
 /**
- * Local web converter. It is meant for the person running it: it binds to loopback only,
- * has no accounts, and must not be exposed to the internet as it stands.
+ * Web converter. There are no accounts: by default it answers loopback names only. Public
+ * hosting needs the TLS proxy and container limits in deploy/ (see docs/hosting.md).
  */
 import { randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream, rmSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
@@ -11,8 +11,9 @@ import path from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { BlockedError, build, slugify, type BuildResult } from "@html2apk/builder";
-import { ConfigError, EXCEPTION_CONTACT_URL, IngestError } from "@html2apk/core";
+import { BlockedError, slugify, type build, type BuildResult } from "@html2apk/builder";
+import { ConfigError, EXCEPTION_CONTACT_URL, IngestError, type Limits } from "@html2apk/core";
+import { isolatedBuild } from "./isolate.js";
 
 export const MAX_UPLOAD = 50 * 1024 * 1024;
 const BUILD_TIMEOUT = 15 * 60 * 1000;
@@ -31,7 +32,19 @@ const HEADERS = {
   "Cache-Control": "no-store",
 };
 
-export interface ServerOptions { build?: typeof build; maxUpload?: number }
+export interface ServerOptions {
+  build?: typeof build;
+  maxUpload?: number;
+  limits?: Limits;
+  /** Public host names to answer to, besides loopback. */
+  hosts?: string[];
+  /** Read the client address from the reverse proxy's X-Forwarded-For. */
+  trustProxy?: boolean;
+  buildsPerHour?: number;
+  /** How long a finished APK stays downloadable. */
+  ttlMs?: number;
+  hermetic?: boolean;
+}
 
 class HttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
@@ -66,9 +79,30 @@ async function receive(req: IncomingMessage, file: string, max: number) {
 }
 
 export function createWebServer(options: ServerOptions = {}) {
-  const run = options.build ?? build;
+  const run = options.build ?? isolatedBuild();
+  const hosts = new Set((options.hosts ?? []).map((h) => h.toLowerCase()));
+  const recent = new Map<string, number[]>();
+  const ttl = options.ttlMs ?? 60 * 60 * 1000;
   const jobs = new Map<string, Job>();
   let busy = false;
+
+  function rateLimit(req: IncomingMessage) {
+    const forwarded = options.trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1)!.trim() : "";
+    const client = forwarded || req.socket.remoteAddress || "unknown";
+    const since = Date.now() - 60 * 60 * 1000;
+    for (const [key, times] of recent) {
+      if (!times.some((t) => t > since)) recent.delete(key);
+    }
+    const times = (recent.get(client) ?? []).filter((t) => t > since);
+    if (times.length >= (options.buildsPerHour ?? 30)) throw new HttpError(429, "Build limit reached. Try again in an hour.");
+    recent.set(client, [...times, Date.now()]);
+  }
+
+  async function remove(id: string) {
+    const job = jobs.get(id);
+    jobs.delete(id);
+    if (job) await rm(job.dir, { recursive: true, force: true });
+  }
 
   async function start(req: IncomingMessage, res: ServerResponse, url: URL) {
     // A custom header forces a CORS preflight, which we never approve: other sites cannot start builds.
@@ -80,6 +114,7 @@ export function createWebServer(options: ServerOptions = {}) {
       throw new HttpError(413, "That file is larger than the upload limit.");
     }
     if (busy) throw new HttpError(429, "Another build is running. Try again when it finishes.");
+    rateLimit(req);
     busy = true;
 
     const id = randomUUID();
@@ -106,6 +141,8 @@ export function createWebServer(options: ServerOptions = {}) {
 
       void run({
         input, configFile, outDir: path.join(dir, "output"),
+        ...(options.limits ? { limits: options.limits } : {}),
+        ...(options.hermetic ? { hermetic: true } : {}),
         signal: AbortSignal.timeout(BUILD_TIMEOUT),
         onProgress: (step) => { job.step = step; },
       }).then((result) => {
@@ -128,7 +165,13 @@ export function createWebServer(options: ServerOptions = {}) {
           job.body = { message: expected ? error.message : "The build failed. See the terminal running the server." };
           if (!expected) console.error(error);
         }
-      }).finally(() => { busy = false; void prune(); });
+      }).finally(async () => {
+        busy = false;
+        // The upload is no longer needed; the APK and report expire later.
+        await rm(path.dirname(input), { recursive: true, force: true });
+        setTimeout(() => void remove(id), ttl).unref();
+        await prune();
+      });
       send(res, 202, { id });
     } catch (e) {
       busy = false;
@@ -140,15 +183,13 @@ export function createWebServer(options: ServerOptions = {}) {
 
   async function prune() {
     const finished = [...jobs].filter(([, j]) => j.status !== "building");
-    for (const [id, job] of finished.slice(0, -KEPT_APKS)) {
-      jobs.delete(id);
-      await rm(job.dir, { recursive: true, force: true });
-    }
+    for (const [id] of finished.slice(0, -KEPT_APKS)) await remove(id);
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     // Refuse other host names so a hostile DNS record cannot point a browser at this server.
-    if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.host ?? "")) throw new HttpError(403, "Request not allowed.");
+    const host = (req.headers.host ?? "").toLowerCase().replace(/:\d+$/, "");
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(host) && !hosts.has(host)) throw new HttpError(403, "Request not allowed.");
     const url = new URL(req.url ?? "/", "http://localhost");
     const page = PAGES[url.pathname];
     if (req.method === "GET" && page) {
@@ -179,8 +220,11 @@ export function createWebServer(options: ServerOptions = {}) {
       send(res, e instanceof HttpError ? e.status : 500, { message: e instanceof HttpError ? e.message : "Something went wrong." });
     });
   });
+  // Slow uploads must not hold the single build slot.
+  server.requestTimeout = 2 * 60 * 1000;
+  server.headersTimeout = 30 * 1000;
   server.on("close", () => {
-    for (const job of jobs.values()) void rm(job.dir, { recursive: true, force: true });
+    for (const job of jobs.values()) rmSync(job.dir, { recursive: true, force: true });
   });
   return server;
 }

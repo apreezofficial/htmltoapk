@@ -2,7 +2,7 @@
 import { lstat, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CONFIG_FILE, ConfigError, defaultPackageId, resolveConfig, stageProject, type AppConfig, type StagedProject } from "@html2apk/core";
+import { CONFIG_FILE, ConfigError, defaultPackageId, resolveConfig, stageProject, type AppConfig, type Limits, type StagedProject } from "@html2apk/core";
 import { scan, type Report } from "@html2apk/scanner";
 
 export interface ProjectOptions {
@@ -12,6 +12,8 @@ export interface ProjectOptions {
   configFile?: string;
   online?: boolean;
   outDir?: string;
+  /** Upload size and count limits; defaults suit local use. */
+  limits?: Limits;
 }
 
 export interface Prepared { config: AppConfig; configDir: string; outputDir: string; staged: StagedProject; report: Report; slug: string; warnings: string[]; workDir: string }
@@ -50,7 +52,7 @@ export async function withProject<T>(options: ProjectOptions, use: (p: Prepared)
   const loaded = await loadConfig(options);
   const workDir = await mkdtemp(path.join(tmpdir(), "html2apk-"));
   try {
-    const staged = await stageProject(options.input, workDir, { entry: loaded.config.source.entry, outputDir: loaded.outputDir });
+    const staged = await stageProject(options.input, workDir, { entry: loaded.config.source.entry, outputDir: loaded.outputDir, ...(options.limits ? { limits: options.limits } : {}) });
     const report = await scan({
       webRoot: staged.webRoot, config: loaded.config, online: options.online ?? false,
       ...(staged.projectRoot ? { projectRoot: staged.projectRoot } : {}),

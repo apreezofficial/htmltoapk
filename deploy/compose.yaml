@@ -1,0 +1,46 @@
+# Run from the repository root: docker compose -f deploy/compose.yaml up -d --build
+services:
+  converter:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        ACCEPT_ANDROID_SDK_LICENSE: ${ACCEPT_ANDROID_SDK_LICENSE:-no}
+    environment:
+      ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN to your host name}
+      TRUST_PROXY: "1"
+    # No route to the internet: builds are offline and only the proxy can reach this service.
+    networks: [internal]
+    volumes:
+      # Keeps one debug signing key across restarts, so testers can update installed apps.
+      - signing:/home/builder/.android
+    init: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    mem_limit: 4g
+    cpus: 2
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+
+  proxy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to your host name}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [internal, public]
+    depends_on: [converter]
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true
+  public:
+
+volumes:
+  signing:
+  caddy_data:

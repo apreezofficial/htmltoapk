@@ -1,0 +1,24 @@
+# Manual only: running it accepts the Android SDK licence for this build. Publishes nothing.
+name: Container
+on:
+  workflow_dispatch:
+    inputs:
+      accept_android_sdk_license:
+        description: I accept the Android SDK terms (developer.android.com/studio/terms)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: inputs.accept_android_sdk_license
+    runs-on: ubuntu-latest
+    env:
+      DOMAIN: localhost
+      ACCEPT_ANDROID_SDK_LICENSE: "yes"
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f deploy/compose.yaml up -d --build
+      - run: bash deploy/smoke-test.sh https://localhost
+      - if: failure()
+        run: docker compose -f deploy/compose.yaml logs --tail 200

@@ -32,9 +32,12 @@ WORKDIR /app
 COPY --chown=builder . .
 # Build once while there is network access, so later builds can run offline.
 # runuser, not USER: some builders (Pxxl) reject any RUN that follows USER.
-RUN chown builder /app && runuser -u builder -- sh -ec 'npm ci && npm run build \
+# Caches are set explicitly: Pxxl points them at a root-owned folder the builder cannot read.
+RUN chown builder /app && runuser -u builder -- sh -ec 'unset NPM_CONFIG_CACHE \
+ && export HOME=/home/builder GRADLE_USER_HOME=/home/builder/.gradle npm_config_cache=/tmp/npm-cache \
+ && npm ci && npm run build \
  && node packages/cli/dist/index.js build examples/vanilla --out /tmp/warmup \
- && gradle --stop && rm -rf /tmp/warmup /home/builder/.html2apk \
+ && gradle --stop && rm -rf /tmp/warmup /tmp/npm-cache /home/builder/.html2apk \
  && rm -f /home/builder/.android/debug.keystore && mkdir -p /home/builder/.android'
 USER builder
 

@@ -1,7 +1,7 @@
 # Android build tools exist for Linux x86_64 only.
-FROM --platform=linux/amd64 node:24-bookworm-slim AS node
+FROM --platform=linux/amd64 docker.io/library/node:24-bookworm-slim AS node
 
-FROM --platform=linux/amd64 gradle:9.9-jdk17
+FROM --platform=linux/amd64 docker.io/library/gradle:9.9-jdk17
 # Downloading the Android SDK means agreeing to Google's licence: https://developer.android.com/studio/terms
 # WARNING: BUILDING THIS FILE ACCEPTS THOSE TERMS BY DEFAULT, because hosts such as Pxxl cannot
 # pass build arguments. Do not build it if you do not agree. To refuse, pass

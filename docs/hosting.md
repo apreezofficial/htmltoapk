@@ -1,6 +1,6 @@
 # Hosting the web converter
 
-Nothing here has been deployed. The container has not been run on a real server.
+Nothing here has been deployed. The container setup passes the manual "Container" GitHub Actions test (one safe and one blocked build) but has not been run on a real server.
 
 ## What you need
 

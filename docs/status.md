@@ -16,7 +16,7 @@ debug APK (install, launch, JavaScript, localStorage, navigation, back, persiste
 - [x] Local web converter: upload, scan, build and download a debug APK
 
 ## Partial
-- [ ] Hosting: isolated build process, rate limits, expiry and offline builds are tested; the container setup in `deploy/` has not been built or run
+- [ ] Hosting: isolated build process, rate limits, expiry and offline builds are tested; the container setup in `deploy/` passes a smoke test in GitHub Actions but has not run on a real server
 - [ ] Framework adapters: detection and output discovery only, covered by a unit test for Vite. No real React, Next.js, Vue, Angular, Svelte or Astro example has been built
 - [ ] Runtime: file uploads, camera, microphone and location prompts, service workers, external links, fullscreen and orientation are written but not tested on a device
 - [ ] Icons: a custom PNG is supported but untested; no splash screen image

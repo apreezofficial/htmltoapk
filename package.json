@@ -9,9 +9,10 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "tsc -b packages/cli",
+    "build": "tsc -b packages/cli packages/web",
     "test": "vitest run",
-    "html2apk": "node packages/cli/dist/index.js"
+    "html2apk": "node packages/cli/dist/index.js",
+    "web": "node packages/web/dist/main.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

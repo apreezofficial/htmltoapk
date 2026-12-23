@@ -13,6 +13,7 @@ debug APK (install, launch, JavaScript, localStorage, navigation, back, persiste
 - [x] Scanner: HTML, JavaScript AST, npm lockfile, optional OSV; text, JSON, SARIF, HTML, SBOM
 - [x] Maintainer-signed exceptions
 - [x] Local build history
+- [x] Local web converter: upload, scan, build and download a debug APK
 
 ## Partial
 - [ ] Framework adapters: detection and output discovery only, covered by a unit test for Vite. No real React, Next.js, Vue, Angular, Svelte or Astro example has been built
@@ -23,6 +24,7 @@ debug APK (install, launch, JavaScript, localStorage, navigation, back, persiste
 ## Not started
 - [ ] Website URL mode (`--url`), deep links, downloads, offline and loading screens
 - [ ] `preview`, `clean`, `config`, `update` commands
+- [ ] Hosted public web converter (needs isolated build workers, accounts, rate limits)
 - [ ] Official verification service, build workers, attestations, abuse prevention, audit logs
 - [ ] Native JavaScript bridge and SDK
 - [ ] Dynamic analysis, malicious-domain list, licence compatibility, APK manifest scanning beyond permissions and debuggability

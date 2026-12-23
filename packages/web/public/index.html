@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>html2apk · Folder to phone</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="mark" href="#top"><span class="logo" aria-hidden="true"></span>html2apk</a>
+    <nav><a href="#how">How it works</a><a href="#security">Security</a><a href="https://github.com/apreezofficial/htmltoapk" rel="noopener">GitHub</a></nav>
+    <a class="pill" href="#convert">Convert</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#eeb4b0"/><stop offset=".45" stop-color="#fbe3bd"/><stop offset="1" stop-color="#f3d7c4"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="800" fill="url(#sky)"/>
+        <circle cx="905" cy="270" r="120" fill="#fff3cf" opacity=".55"/>
+        <circle cx="905" cy="270" r="62" fill="#f6ae3c"/>
+        <g fill="#fff6e8" opacity=".55">
+          <ellipse cx="230" cy="130" rx="170" ry="16"/><ellipse cx="330" cy="152" rx="110" ry="11"/>
+          <ellipse cx="760" cy="96" rx="140" ry="12"/><ellipse cx="1090" cy="180" rx="120" ry="14"/>
+        </g>
+        <path fill="#b99ab8" d="M0 450C130 390 250 350 390 420s230 40 340 10 190-130 300-120 120 50 170 40v450H0Z"/>
+        <path fill="#94a68c" d="M0 540c160-70 300-60 450-10s300 30 430-30 230-30 320 10v290H0Z"/>
+        <path fill="#5f8169" d="M0 640c200-60 360 0 540 10s330-90 660-30v180H0Z"/>
+        <path fill="#46654f" d="M0 735c240-50 470 20 700 0s360-50 500-20v85H0Z"/>
+        <g fill="none" stroke="#fbefe3" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"><path d="M640 560C720 440 800 470 870 380"/></g>
+        <path fill="#fbefe3" d="m868 384 74-34-38 70-12-26Z"/>
+        <g transform="translate(985 560) rotate(8)">
+          <rect width="92" height="168" rx="18" fill="#301e2b"/><rect x="7" y="9" width="78" height="150" rx="11" fill="#fbefe3"/>
+          <rect x="18" y="28" width="56" height="12" rx="6" fill="#f6ae3c"/><rect x="18" y="52" width="40" height="8" rx="4" fill="#b99ab8"/>
+          <rect x="18" y="68" width="50" height="8" rx="4" fill="#b99ab8"/>
+        </g>
+      </svg>
+
+      <div class="hero-copy" id="convert">
+        <h1>Folder to<br>phone.</h1>
+        <p class="lede">Turn your HTML, CSS and JavaScript into an Android app. Every upload is security-scanned first.</p>
+
+        <form id="form" class="dock">
+          <label class="drop" id="drop">
+            <input id="file" type="file" accept=".zip,.html,.htm">
+            <span id="file-label">Drop a .zip or .html, or click to choose</span>
+          </label>
+          <div class="fields">
+            <label>App name<input id="name" maxlength="50" placeholder="My App" autocomplete="off"></label>
+            <label>Package ID<input id="package" placeholder="com.yourname.app" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="actions">
+            <label class="switch"><input id="internet" type="checkbox"><span></span>Needs internet</label>
+            <button id="submit" type="submit" disabled>Build APK</button>
+          </div>
+        </form>
+
+        <section id="result" class="card" aria-live="polite" hidden>
+          <h2 id="result-title"></h2>
+          <p id="result-message"></p>
+          <a id="download" class="button" hidden>Download APK</a>
+          <p id="result-hash" class="hash" hidden></p>
+          <a id="contact" class="button" rel="noopener" target="_blank" hidden>Request an exception</a>
+          <ul id="findings"></ul>
+        </section>
+      </div>
+      <svg class="edge" viewBox="0 0 1200 20" preserveAspectRatio="none" aria-hidden="true"><path fill="#fbefe3" d="M0 20V9l40 3 55-6 70 5 48-4 90 7 66-8 80 6 75-3 62 6 94-9 58 5 88-2 71 6 85-8 66 5 52-3 50 4v12Z"/></svg>
+    </section>
+
+    <section class="band" id="how">
+      <h2>Three steps, no Android project to manage.</h2>
+      <ol class="steps">
+        <li><h3>Upload</h3><p>Zip your built site, with index.html inside. Framework projects need to be built first: your build scripts are never run here.</p></li>
+        <li><h3>Scan</h3><p>Files are checked for credential theft, hidden network calls, risky scripts and more before anything is compiled.</p></li>
+        <li><h3>Install</h3><p>Download a debug APK for testing on your phone. For a release build signed with your own key, use the command line.</p></li>
+      </ol>
+    </section>
+
+    <section class="band tint" id="security">
+      <h2>Blocked builds stay blocked.</h2>
+      <p>If the scan rejects your project, you get the reasons and a project hash. Only the maintainer can grant an exception:
+        <a href="https://preciousadedokun.com.ng/contact" rel="noopener" target="_blank">preciousadedokun.com.ng/contact</a>.</p>
+      <p>A passing scan is not proof that an app is safe. It means the checks we run found nothing that blocks a build.</p>
+    </section>
+  </main>
+
+  <footer>Open source, MIT licensed. This converter runs on your own computer.</footer>
+</body>
+</html>

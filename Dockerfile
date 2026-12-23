@@ -29,11 +29,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends unzip curl liba
 RUN useradd --create-home --uid 10001 builder && mkdir -p /app && chown builder /app
 ENV HOME=/home/builder GRADLE_USER_HOME=/home/builder/.gradle
 WORKDIR /app
-COPY --chown=builder . .
+COPY . .
 # Build once while there is network access, so later builds can run offline.
 # runuser, not USER: some builders (Pxxl) reject any RUN that follows USER.
+# chown -R, not COPY --chown: Pxxl ignores --chown.
 # Caches are set explicitly: Pxxl points them at a root-owned folder the builder cannot read.
-RUN chown builder /app && runuser -u builder -- sh -ec 'unset NPM_CONFIG_CACHE \
+RUN chown -R builder /app && runuser -u builder -- sh -ec 'unset NPM_CONFIG_CACHE \
  && export HOME=/home/builder GRADLE_USER_HOME=/home/builder/.gradle npm_config_cache=/tmp/npm-cache \
  && npm ci && npm run build \
  && node packages/cli/dist/index.js build examples/vanilla --out /tmp/warmup \

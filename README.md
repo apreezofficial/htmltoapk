@@ -27,6 +27,14 @@ node packages/cli/dist/index.js run output/vanilla.apk
 
 The first build downloads Android dependencies. The CLI is not published to npm; `npm link --workspace=@html2apk/cli` puts `html2apk` on your PATH.
 
+## Web converter
+
+```bash
+npm run web
+```
+
+Open http://localhost:4173, drop in a `.zip` or `.html`, and download the APK. It runs the same scan and build as the CLI, produces debug APKs only, and listens on your own computer only. It has no accounts or rate limits, so do not expose it to the internet.
+
 ## Inputs
 
 A single `.html` file, a folder, a `.zip`, or the build output of a Vite, React, Vue, Angular, Svelte, Astro or Next.js (`output: 'export'`) project. html2apk never runs your build scripts: build your project first.

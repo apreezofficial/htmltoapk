@@ -1,0 +1,12 @@
+{
+  "name": "@html2apk/web",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": ["dist", "public"],
+  "dependencies": {
+    "@html2apk/builder": "0.1.0",
+    "@html2apk/core": "0.1.0"
+  }
+}

@@ -15,13 +15,27 @@ Read the [Android SDK terms](https://developer.android.com/studio/terms) first. 
 DOMAIN=apk.example.com ACCEPT_ANDROID_SDK_LICENSE=yes docker compose -f deploy/compose.yaml up -d --build
 ```
 
+## Pxxl (or another host that builds a Dockerfile)
+
+The top-level `Dockerfile` **accepts the Android SDK terms by default**. This has not been tried on Pxxl yet.
+
+| Setting | Value |
+| --- | --- |
+| Working directory | empty (repository root) |
+| Framework | leave it to detection, so the Dockerfile is used |
+| Port | fixed, `4173` |
+| Variables | `ALLOWED_HOSTS` = your domain (e.g. `htmltoapk.pxxl.pro`), `TRUST_PROXY` = `1` |
+| Health check | off |
+
+Without the Compose setup you lose its blocked internet access, dropped capabilities, process limit and in-memory `/tmp`, unless your host provides them. The debug signing key changes on each redeploy, so testers must uninstall before installing a newer build.
+
 ## Protections
 
 | Risk | What limits it |
 | --- | --- |
 | Hostile upload | Never executed; ZIP path, symlink, count, size and ratio limits; scanned before building |
 | Hang or memory blow-up | One process group per build, 15 minute timeout, container memory, CPU and process limits |
-| Network abuse from a build | Converter has no internet route; Gradle runs offline |
+| Network abuse from a build | Gradle runs offline; with Compose the converter also has no internet route |
 | Flooding | One build at a time, 5 builds per client per hour, 20 MB uploads |
 | Retained user files | Upload deleted after the build; APK after 60 minutes; no build cache; `/tmp` is in memory |
 

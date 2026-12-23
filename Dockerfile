@@ -27,15 +27,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends unzip curl && r
  && chmod -R a+rX "$ANDROID_HOME"
 
 RUN useradd --create-home --uid 10001 builder && mkdir -p /app && chown builder /app
-USER builder
 ENV HOME=/home/builder GRADLE_USER_HOME=/home/builder/.gradle
 WORKDIR /app
 COPY --chown=builder . .
 # Build once while there is network access, so later builds can run offline.
-RUN npm ci && npm run build \
+# runuser, not USER: some builders (Pxxl) reject any RUN that follows USER.
+RUN chown builder /app && runuser -u builder -- sh -ec 'npm ci && npm run build \
  && node packages/cli/dist/index.js build examples/vanilla --out /tmp/warmup \
  && gradle --stop && rm -rf /tmp/warmup /home/builder/.html2apk \
- && rm -f /home/builder/.android/debug.keystore && mkdir -p /home/builder/.android
+ && rm -f /home/builder/.android/debug.keystore && mkdir -p /home/builder/.android'
+USER builder
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4173 HERMETIC=1
 EXPOSE 4173

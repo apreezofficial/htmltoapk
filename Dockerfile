@@ -3,8 +3,10 @@ FROM --platform=linux/amd64 node:24-bookworm-slim AS node
 
 FROM --platform=linux/amd64 gradle:9.9-jdk17
 # Downloading the Android SDK means agreeing to Google's licence: https://developer.android.com/studio/terms
-# Nothing is accepted for you. Read it, then pass --build-arg ACCEPT_ANDROID_SDK_LICENSE=yes.
-ARG ACCEPT_ANDROID_SDK_LICENSE=no
+# WARNING: BUILDING THIS FILE ACCEPTS THOSE TERMS BY DEFAULT, because hosts such as Pxxl cannot
+# pass build arguments. Do not build it if you do not agree. To refuse, pass
+# --build-arg ACCEPT_ANDROID_SDK_LICENSE=no. Docker Compose (deploy/) still asks you to opt in.
+ARG ACCEPT_ANDROID_SDK_LICENSE=yes
 ARG CMDLINE_TOOLS=commandlinetools-linux-17093898_latest.zip
 ARG CMDLINE_TOOLS_SHA1=004febf4fc1c08a429c3a8bb9811ce5b48c69652
 ENV ANDROID_HOME=/opt/android-sdk
